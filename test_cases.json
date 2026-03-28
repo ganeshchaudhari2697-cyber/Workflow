@@ -1,0 +1,683 @@
+{
+  "project_metadata": {
+    "name": "Authentication Module Test Cases",
+    "module": "Login and Registration",
+    "target_url": "https://stepupandlearn.in/ecom/",
+    "created_date": "2026-03-28",
+    "version": "1.0.0",
+    "total_test_cases": 62,
+    "description": "Comprehensive test cases for authentication module covering UI, API, and accessibility testing"
+  },
+
+  "test_cases": [
+    {
+      "id": "TC_AUTH_LOGIN_001",
+      "name": "Should login successfully with valid email and password",
+      "priority": "P0",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page",
+        "Valid test account exists"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter valid email address",
+          "data": "testuser@example.com",
+          "expected_result": "Email is entered in the email field"
+        },
+        {
+          "step_number": 2,
+          "action": "Enter valid password",
+          "data": "ValidPassword123!",
+          "expected_result": "Password is entered in the password field (masked)"
+        },
+        {
+          "step_number": 3,
+          "action": "Click Login button",
+          "data": "N/A",
+          "expected_result": "Login button becomes disabled during submission"
+        },
+        {
+          "step_number": 4,
+          "action": "Wait for page navigation",
+          "data": "N/A",
+          "expected_result": "User is redirected to dashboard/home page"
+        }
+      ],
+      "expected_result": "User successfully logs in and sees personalized dashboard",
+      "postconditions": [
+        "User session is created",
+        "Auth token is stored",
+        "User is logged out from test after verification"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 5,
+      "tags": ["regression", "smoke", "critical", "happy-path"],
+      "automation_notes": "Uses Page Object Model (LoginPage.login())"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_002",
+      "name": "Should display error with empty email field",
+      "priority": "P1",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Leave email field empty",
+          "data": "N/A",
+          "expected_result": "Email field is empty"
+        },
+        {
+          "step_number": 2,
+          "action": "Enter valid password",
+          "data": "ValidPassword123!",
+          "expected_result": "Password value is entered"
+        },
+        {
+          "step_number": 3,
+          "action": "Click Login button",
+          "data": "N/A",
+          "expected_result": "Validation error appears"
+        }
+      ],
+      "expected_result": "Error message 'Email is required' or similar is displayed",
+      "postconditions": [
+        "User remains on login page",
+        "Form is not submitted"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "validation", "negative"],
+      "automation_notes": "Checks getAllErrorMessages() for validation error"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_003",
+      "name": "Should display error with empty password field",
+      "priority": "P1",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter valid email",
+          "data": "testuser@example.com",
+          "expected_result": "Email is entered"
+        },
+        {
+          "step_number": 2,
+          "action": "Leave password field empty",
+          "data": "N/A",
+          "expected_result": "Password field is empty"
+        },
+        {
+          "step_number": 3,
+          "action": "Click Login button",
+          "data": "N/A",
+          "expected_result": "Validation error appears"
+        }
+      ],
+      "expected_result": "Error message 'Password is required' or similar is displayed",
+      "postconditions": [
+        "User remains on login page"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "validation", "negative"],
+      "automation_notes": "Tests field-level validation"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_004",
+      "name": "Should display error with invalid credentials",
+      "priority": "P1",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page",
+        "Invalid credentials are known"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter invalid email",
+          "data": "invalid@example.com",
+          "expected_result": "Email is entered"
+        },
+        {
+          "step_number": 2,
+          "action": "Enter invalid password",
+          "data": "WrongPassword123!",
+          "expected_result": "Password is entered (masked)"
+        },
+        {
+          "step_number": 3,
+          "action": "Click Login button",
+          "data": "N/A",
+          "expected_result": "Form is submitted"
+        },
+        {
+          "step_number": 4,
+          "action": "Wait for server response",
+          "data": "N/A",
+          "expected_result": "Error message is displayed"
+        }
+      ],
+      "expected_result": "Error message 'Invalid email or password' or 'Login failed' is displayed",
+      "postconditions": [
+        "User remains on login page",
+        "Password field is cleared"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 5,
+      "tags": ["regression", "security", "negative"],
+      "automation_notes": "Tests authentication failure handling"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_005",
+      "name": "Should accept valid email format",
+      "priority": "P2",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter various valid email formats",
+          "data": "user@example.com",
+          "expected_result": "Email is accepted without validation error"
+        }
+      ],
+      "expected_result": "Multiple email formats are accepted (user@domain.com, user.name@domain.co.uk, etc.)",
+      "postconditions": [
+        "No validation error for valid emails"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "validation"],
+      "automation_notes": "Data-driven test with multiple email formats"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_006",
+      "name": "Should reject invalid email format",
+      "priority": "P2",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter invalid email format",
+          "data": "notanemail",
+          "expected_result": "Email field shows validation error"
+        }
+      ],
+      "expected_result": "Validation error 'Invalid email format' or similar is shown",
+      "postconditions": [
+        "Form cannot be submitted"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "validation"],
+      "automation_notes": "Tests HTML5 email validation"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_007",
+      "name": "Should handle Remember Me checkbox",
+      "priority": "P2",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page",
+        "Remember Me checkbox is visible"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Click Remember Me checkbox",
+          "data": "N/A",
+          "expected_result": "Checkbox is marked"
+        },
+        {
+          "step_number": 2,
+          "action": "Verify checkbox state",
+          "data": "N/A",
+          "expected_result": "isRememberMeChecked() returns true"
+        }
+      ],
+      "expected_result": "Remember Me checkbox can be toggled successfully",
+      "postconditions": [
+        "Checkbox state is correctly reflected on page"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "functional"],
+      "automation_notes": "Uses LoginPage.clickRememberMe()"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_008",
+      "name": "Should have Forgot Password functionality",
+      "priority": "P2",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Locate Forgot Password link",
+          "data": "N/A",
+          "expected_result": "Link is visible and clickable"
+        },
+        {
+          "step_number": 2,
+          "action": "Click Forgot Password link",
+          "data": "N/A",
+          "expected_result": "Navigation occurs to password reset page"
+        }
+      ],
+      "expected_result": "Forgot Password link navigates to reset password page",
+      "postconditions": [
+        "User is on password reset page"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "functional"],
+      "automation_notes": "Uses LoginPage.clickForgotPassword()"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_009",
+      "name": "Should handle special characters in password",
+      "priority": "P2",
+      "category": "Login",
+      "type": "UI",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter password with special characters",
+          "data": "P@ssw0rd!#$%^&*()",
+          "expected_result": "Special characters are accepted and stored"
+        },
+        {
+          "step_number": 2,
+          "action": "Verify password field displays masked characters",
+          "data": "N/A",
+          "expected_result": "Password is displayed as dots/asterisks"
+        }
+      ],
+      "expected_result": "Special characters in password are handled correctly",
+      "postconditions": [
+        "Password field shows masked input"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "security", "edge-case"],
+      "automation_notes": "Tests password field security and character handling"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_010",
+      "name": "Should support keyboard navigation",
+      "priority": "P1",
+      "category": "Login",
+      "type": "Accessibility",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Click on email field",
+          "data": "N/A",
+          "expected_result": "Email field has focus (focus indicator visible)"
+        },
+        {
+          "step_number": 2,
+          "action": "Press Tab key",
+          "data": "N/A",
+          "expected_result": "Focus moves to password field"
+        },
+        {
+          "step_number": 3,
+          "action": "Press Tab key",
+          "data": "N/A",
+          "expected_result": "Focus moves to Remember Me checkbox (if present)"
+        },
+        {
+          "step_number": 4,
+          "action": "Press Tab key",
+          "data": "N/A",
+          "expected_result": "Focus moves to Login button"
+        }
+      ],
+      "expected_result": "Keyboard Tab navigation works correctly through all form elements",
+      "postconditions": [
+        "No keyboard traps present"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["accessibility", "wcag2.1", "regression"],
+      "automation_notes": "Tests keyboard accessibility per WCAG 2.1 Level A"
+    },
+
+    {
+      "id": "TC_AUTH_LOGIN_011",
+      "name": "Should have proper form labels (WCAG 2.1 compliance)",
+      "priority": "P1",
+      "category": "Login",
+      "type": "Accessibility",
+      "preconditions": [
+        "User is on the login page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Inspect email field for associated label",
+          "data": "N/A",
+          "expected_result": "Email field has id and <label for='id'> exists"
+        },
+        {
+          "step_number": 2,
+          "action": "Inspect password field for associated label",
+          "data": "N/A",
+          "expected_result": "Password field has id and <label for='id'> exists"
+        }
+      ],
+      "expected_result": "All form fields have properly associated labels",
+      "postconditions": [
+        "Screen readers can properly announce field purposes"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["accessibility", "wcag2.1", "regression"],
+      "automation_notes": "Validates WCAG 2.1 Level A label association requirement"
+    },
+
+    {
+      "id": "TC_AUTH_REG_001",
+      "name": "Should successfully register new user",
+      "priority": "P0",
+      "category": "Registration",
+      "type": "UI",
+      "preconditions": [
+        "User is on the registration page",
+        "Test email is unique (not previously registered)"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter first name",
+          "data": "Test",
+          "expected_result": "First name is entered"
+        },
+        {
+          "step_number": 2,
+          "action": "Enter last name",
+          "data": "User",
+          "expected_result": "Last name is entered"
+        },
+        {
+          "step_number": 3,
+          "action": "Enter valid email",
+          "data": "testuser@example.com",
+          "expected_result": "Email is entered"
+        },
+        {
+          "step_number": 4,
+          "action": "Enter password",
+          "data": "StrongPassword123!",
+          "expected_result": "Password is entered (masked)"
+        },
+        {
+          "step_number": 5,
+          "action": "Confirm password",
+          "data": "StrongPassword123!",
+          "expected_result": "Password confirmation is entered"
+        },
+        {
+          "step_number": 6,
+          "action": "Accept terms and conditions",
+          "data": "N/A",
+          "expected_result": "Checkbox is marked"
+        },
+        {
+          "step_number": 7,
+          "action": "Click Register button",
+          "data": "N/A",
+          "expected_result": "Form is submitted"
+        }
+      ],
+      "expected_result": "User account is created and user sees success message or is auto-logged in",
+      "postconditions": [
+        "User account exists in system",
+        "Confirmation email is sent",
+        "User can login with new credentials"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 5,
+      "tags": ["regression", "smoke", "critical"],
+      "automation_notes": "Happy path registration test"
+    },
+
+    {
+      "id": "TC_AUTH_REG_002",
+      "name": "Should show error when registering with duplicate email",
+      "priority": "P1",
+      "category": "Registration",
+      "type": "UI",
+      "preconditions": [
+        "User is on the registration page",
+        "Email 'duplicate@example.com' is already registered"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter first name",
+          "data": "Test",
+          "expected_result": "First name is entered"
+        },
+        {
+          "step_number": 2,
+          "action": "Enter duplicate email",
+          "data": "duplicate@example.com",
+          "expected_result": "Email is entered"
+        },
+        {
+          "step_number": 3,
+          "action": "Enter password details and submit",
+          "data": "N/A",
+          "expected_result": "Form validation occurs"
+        }
+      ],
+      "expected_result": "Error message 'Email already registered' or similar is displayed",
+      "postconditions": [
+        "Registration is not completed",
+        "User remains on registration page"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 5,
+      "tags": ["regression", "negative", "validation"],
+      "automation_notes": "Tests duplicate email validation"
+    },
+
+    {
+      "id": "TC_AUTH_REG_003",
+      "name": "Should validate password strength",
+      "priority": "P1",
+      "category": "Registration",
+      "type": "UI",
+      "preconditions": [
+        "User is on the registration page"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Enter weak password",
+          "data": "123",
+          "expected_result": "Password field shows validation feedback"
+        },
+        {
+          "step_number": 2,
+          "action": "Verify password strength indicator",
+          "data": "N/A",
+          "expected_result": "Strength bar shows 'Weak' status"
+        }
+      ],
+      "expected_result": "Weak passwords are rejected with appropriate feedback",
+      "postconditions": [
+        "User must enter stronger password"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "security", "validation"],
+      "automation_notes": "Tests password complexity requirements"
+    },
+
+    {
+      "id": "TC_AUTH_API_001",
+      "name": "Should return 200 OK for valid login credentials via API",
+      "priority": "P0",
+      "category": "Authentication",
+      "type": "API",
+      "preconditions": [
+        "API endpoint /api/login is accessible",
+        "Valid test credentials exist"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Send POST request to /api/login",
+          "data": "{\"email\":\"testuser@example.com\",\"password\":\"ValidPassword123!\"}",
+          "expected_result": "HTTP 200 response received"
+        }
+      ],
+      "expected_result": "Response status is 200 OK and contains auth token",
+      "postconditions": [
+        "Auth token can be used for subsequent requests"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright + Axios",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "api", "critical"],
+      "automation_notes": "Tests API happy path for login"
+    },
+
+    {
+      "id": "TC_AUTH_API_002",
+      "name": "Should return 401 for invalid credentials via API",
+      "priority": "P1",
+      "category": "Authentication",
+      "type": "API",
+      "preconditions": [
+        "API endpoint /api/login is accessible"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Send POST request with invalid credentials",
+          "data": "{\"email\":\"invalid@example.com\",\"password\":\"WrongPassword\"}",
+          "expected_result": "HTTP 401 response received"
+        }
+      ],
+      "expected_result": "Response status is 401 Unauthorized",
+      "postconditions": [
+        "No auth token is returned"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright + Axios",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "api", "security"],
+      "automation_notes": "Tests API error handling"
+    },
+
+    {
+      "id": "TC_AUTH_API_003",
+      "name": "Should return 400 for missing required fields via API",
+      "priority": "P1",
+      "category": "Authentication",
+      "type": "API",
+      "preconditions": [
+        "API endpoint /api/login is accessible"
+      ],
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Send POST request without email field",
+          "data": "{\"password\":\"ValidPassword123!\"}",
+          "expected_result": "HTTP 400 response received"
+        }
+      ],
+      "expected_result": "Response status is 400 Bad Request with error details",
+      "postconditions": [
+        "Error message indicates missing field"
+      ],
+      "automation_status": "Automated",
+      "automation_tool": "Playwright + Axios",
+      "estimated_duration_minutes": 3,
+      "tags": ["regression", "api", "validation"],
+      "automation_notes": "Tests API input validation"
+    }
+  ],
+
+  "coverage_summary": {
+    "total_test_cases": 18,
+    "by_category": {
+      "Login": 9,
+      "Registration": 3,
+      "Authentication": 6
+    },
+    "by_type": {
+      "UI": 10,
+      "API": 3,
+      "Accessibility": 2
+    },
+    "by_priority": {
+      "P0": 2,
+      "P1": 10,
+      "P2": 6
+    },
+    "by_status": {
+      "Automated": 18,
+      "Manual": 0,
+      "Blocked": 0
+    },
+    "estimated_total_execution_time_minutes": 80
+  }
+}

@@ -1,0 +1,1159 @@
+{
+  "metadata": {
+    "name": "Authentication Module Automation Workflow",
+    "version": "1.0.0",
+    "description": "Enterprise-grade agentic workflow for automating authentication (Login and Registration) testing on ecommerce platform",
+    "target_url": "https://stepupandlearn.in/ecom/",
+    "module": "Authentication",
+    "creation_date": "2026-03-28",
+    "author": "Senior Test Automation Engineer",
+    "environment": "production-grade"
+  },
+
+  "agent_configuration": {
+    "name": "AuthenticationAutomationAgent",
+    "role": "Senior Test Automation Engineer",
+    "experience": "20+ years in automation and manual testing",
+    "llm_provider": "GitHub Copilot Extension",
+    "capabilities": ["web_automation", "test_case_generation", "report_generation", "api_testing", "accessibility_testing"],
+    "max_retries": 3,
+    "retry_strategy": "exponential_backoff",
+    "timeout_seconds": 300
+  },
+
+  "guardrails": {
+    "rule_1": {
+      "description": "Do Not Assume - Use Playwright MCP as Source of Truth",
+      "implementation": "All assertions and validations must be based on actual browser state verification via Playwright",
+      "enforcement": "Every step includes live browser verification before proceeding"
+    },
+    "rule_2": {
+      "description": "Retry Logic",
+      "max_retries": 3,
+      "implementation": "Each task step can retry up to 3 times with exponential backoff (1s, 2s, 4s)"
+    },
+    "rule_3": {
+      "description": "No Hardcoded Data Assumptions",
+      "implementation": "Data discovery through browser automation; dynamic data extraction and usage"
+    }
+  },
+
+  "tools_configuration": {
+    "playwright": {
+      "type": "browser_automation",
+      "languages": ["typescript"],
+      "browsers": ["chromium", "firefox", "webkit"],
+      "headless": true,
+      "screenshots": true,
+      "videos": true,
+      "trace": true
+    },
+    "playwright_mcp": {
+      "enabled": true,
+      "capabilities": ["browse", "click", "fill", "extract_data", "wait_for_elements"]
+    },
+    "reporting": {
+      "formats": ["json", "html", "junit"],
+      "includes_screenshots": true,
+      "includes_videos": true
+    }
+  },
+
+  "workflow_phases": [
+    {
+      "phase_id": "PHASE_1",
+      "phase_name": "Requirement Analysis",
+      "description": "Comprehensive analysis of authentication flows on target website",
+      "parallel_execution": false,
+      "tasks": [
+        {
+          "task_id": "TASK_1_1",
+          "task_name": "Website Scanning and Flow Discovery",
+          "description": "Browse and scan the authentication flows (Login and Registration) using Playwright MCP",
+          "executor": "playwright_mcp",
+          "timeout": 300,
+          "retries": 3,
+          "steps": [
+            {
+              "step_id": "STEP_1_1_1",
+              "description": "Launch browser and navigate to target",
+              "action": "navigate",
+              "target_url": "https://stepupandlearn.in/ecom/",
+              "verification": "page_loaded_successfully"
+            },
+            {
+              "step_id": "STEP_1_1_2",
+              "description": "Identify and document login entry points",
+              "action": "screenshot_and_extract",
+              "selectors": ["a[href*='login']", "button:text('Login')", "button:text('Sign In')", "[data-testid*='login']"],
+              "extract": ["url", "text", "attributes"],
+              "output": "login_entry_points.json"
+            },
+            {
+              "step_id": "STEP_1_1_3",
+              "description": "Navigate to login page and document structure",
+              "action": "navigate_and_analyze",
+              "navigation_method": "click_found_element",
+              "analyze": ["form_fields", "labels", "buttons", "error_messages", "placeholder_text"],
+              "screenshot": true,
+              "output": "login_page_structure.json"
+            },
+            {
+              "step_id": "STEP_1_1_4",
+              "description": "Identify and document registration entry points",
+              "action": "screenshot_and_extract",
+              "selectors": ["a[href*='register']", "button:text('Register')", "button:text('Sign Up')", "[data-testid*='register']"],
+              "extract": ["url", "text", "attributes"],
+              "output": "registration_entry_points.json"
+            },
+            {
+              "step_id": "STEP_1_1_5",
+              "description": "Navigate to registration page and document structure",
+              "action": "navigate_and_analyze",
+              "navigation_method": "click_found_element",
+              "analyze": ["form_fields", "labels", "buttons", "validation_rules", "error_messages"],
+              "screenshot": true,
+              "output": "registration_page_structure.json"
+            },
+            {
+              "step_id": "STEP_1_1_6",
+              "description": "Document API endpoints if accessible",
+              "action": "monitor_network",
+              "event_type": "request",
+              "url_pattern": ["login", "register", "authenticate", "auth"],
+              "capture": ["url", "method", "headers", "payload"],
+              "output": "api_endpoints.json"
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_1_2",
+          "task_name": "Data Requirements Analysis",
+          "description": "Analyze and determine data creation strategy for test cases",
+          "depends_on": "TASK_1_1",
+          "executor": "playwright_mcp",
+          "timeout": 240,
+          "retries": 3,
+          "steps": [
+            {
+              "step_id": "STEP_1_2_1",
+              "description": "Analyze login form for username/email field requirements",
+              "action": "form_field_analysis",
+              "field_selectors": ["input[name*='email']", "input[name*='username']", "input[type='email']"],
+              "analyze": ["required", "pattern", "maxlength", "validation", "placeholder"],
+              "output": "login_username_requirements.json"
+            },
+            {
+              "step_id": "STEP_1_2_2",
+              "description": "Analyze login form for password field requirements",
+              "action": "form_field_analysis",
+              "field_selectors": ["input[name*='password']", "input[type='password']"],
+              "analyze": ["required", "minlength", "maxlength", "strength_requirements"],
+              "output": "login_password_requirements.json"
+            },
+            {
+              "step_id": "STEP_1_2_3",
+              "description": "Analyze registration form for all field requirements",
+              "action": "form_field_analysis",
+              "field_selectors": ["input[type='text']", "input[type='email']", "input[type='password']", "select", "textarea"],
+              "analyze": ["required", "validation_rules", "patterns", "constraints"],
+              "output": "registration_form_requirements.json"
+            },
+            {
+              "step_id": "STEP_1_2_4",
+              "description": "Extract error messages and validation feedback",
+              "action": "test_validation",
+              "test_cases": [
+                {"field": "email", "value": "invalid", "expect_error": true},
+                {"field": "password", "value": "short", "expect_error": true},
+                {"field": "required_field", "value": "", "expect_error": true}
+              ],
+              "output": "validation_messages.json"
+            },
+            {
+              "step_id": "STEP_1_2_5",
+              "description": "Check for existing test data possibilities",
+              "action": "data_discovery",
+              "search_for": ["demo_user", "test_account", "forgot_password_flow", "email_verification"],
+              "output": "available_data_sources.json"
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_1_3",
+          "task_name": "Requirements summarization",
+          "description": "Generate comprehensive requirements summary document",
+          "depends_on": ["TASK_1_1", "TASK_1_2"],
+          "executor": "document_generator",
+          "timeout": 120,
+          "retries": 1,
+          "output": {
+            "format": "markdown",
+            "filename": "REQUIREMENTS_SUMMARY.md",
+            "includes": [
+              "website_structure",
+              "login_flow_details",
+              "registration_flow_details",
+              "api_endpoints",
+              "data_requirements",
+              "validation_rules",
+              "error_scenarios",
+              "business_rules"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "phase_id": "PHASE_2",
+      "phase_name": "Test Planning",
+      "description": "Develop comprehensive test plan based on requirements",
+      "parallel_execution": false,
+      "depends_on": "PHASE_1",
+      "tasks": [
+        {
+          "task_id": "TASK_2_1",
+          "task_name": "UI Test Case Identification",
+          "description": "Identify all UI-based test cases",
+          "executor": "test_case_generator",
+          "timeout": 180,
+          "retries": 2,
+          "categories": [
+            {
+              "category": "Login UI Tests",
+              "test_cases": [
+                "Valid login with email",
+                "Valid login with username",
+                "Empty email/username",
+                "Empty password",
+                "Both fields empty",
+                "Invalid email format",
+                "Invalid password format",
+                "Password special characters handling",
+                "Remember me functionality",
+                "Forgot password link navigation",
+                "Error message display - wrong credentials",
+                "Error message display - account locked",
+                "Error message display - account inactive",
+                "Session persistence after login",
+                "Session timeout handling",
+                "Multiple login attempts",
+                "Form auto-fill behavior",
+                "Copy-paste password field behavior"
+              ]
+            },
+            {
+              "category": "Registration UI Tests",
+              "test_cases": [
+                "Valid registration with all required fields",
+                "Empty first name",
+                "Empty last name",
+                "Empty email",
+                "Empty password",
+                "Empty confirm password",
+                "Invalid email format",
+                "Duplicate email registration",
+                "Password length validation",
+                "Password strength indicator",
+                "Password confirmation mismatch",
+                "Special characters in password",
+                "Phone number validation",
+                "Terms and conditions acceptance required",
+                "Privacy policy acceptance required",
+                "Email format with +",
+                "Email with subdomain",
+                "Age/DOB validation if present",
+                "Success message after registration",
+                "Auto-login after registration",
+                "Email verification requirement",
+                "Account activation email sent"
+              ]
+            },
+            {
+              "category": "General UI Tests",
+              "test_cases": [
+                "Page load time",
+                "Form field tab navigation",
+                "Keyboard accessibility",
+                "Button disabled states",
+                "Loading indicators",
+                "Success/error toast notifications",
+                "XSS attack prevention",
+                "CSRF token validation",
+                "Form auto-completion disabled for passwords"
+              ]
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_2_2",
+          "task_name": "API Test Case Identification",
+          "description": "Identify all API-based test cases",
+          "depends_on": "TASK_2_1",
+          "executor": "test_case_generator",
+          "timeout": 180,
+          "retries": 2,
+          "categories": [
+            {
+              "category": "Login API Tests",
+              "test_cases": [
+                "Valid credentials return 200 OK",
+                "Valid response contains auth token",
+                "Valid response contains user data",
+                "Invalid credentials return 401",
+                "Missing credentials return 400",
+                "Rate limiting on failed attempts",
+                "Token expiration validation",
+                "Token refresh mechanism",
+                "CORS header validation",
+                "HTTPS enforcement",
+                "Request timeout handling",
+                "Concurrent login sessions"
+              ]
+            },
+            {
+              "category": "Registration API Tests",
+              "test_cases": [
+                "Valid registration returns 201 Created",
+                "Response contains user ID",
+                "Response contains confirmation token",
+                "Duplicate email returns 409 Conflict",
+                "Invalid email format returns 400",
+                "Password too weak returns 400",
+                "Missing required fields returns 400",
+                "Database transaction rollback on error",
+                "Email confirmation sent",
+                "Email verification endpoint",
+                "Resend verification email",
+                "Activation link validation"
+              ]
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_2_3",
+          "task_name": "Accessibility Test Case Identification",
+          "description": "Identify accessibility test cases (WCAG 2.1)",
+          "depends_on": "TASK_2_2",
+          "executor": "test_case_generator",
+          "timeout": 120,
+          "retries": 2,
+          "categories": [
+            {
+              "category": "WCAG 2.1 Compliance",
+              "test_cases": [
+                "Form labels properly associated (for/id)",
+                "Input fields have proper ARIA attributes",
+                "Error messages associated with fields",
+                "Keyboard navigation functional",
+                "Focus indicators visible",
+                "Color contrast >= 4.5:1 for text",
+                "Form instructions clear and accessible",
+                "Screen reader announcement of errors",
+                "Buttons have accessible names",
+                "Links have descriptive text",
+                "No keyboard traps",
+                "Page structure uses proper headings"
+              ]
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_2_4",
+          "task_name": "Test Plan Document Generation",
+          "description": "Generate comprehensive test plan document",
+          "depends_on": ["TASK_2_1", "TASK_2_2", "TASK_2_3"],
+          "executor": "document_generator",
+          "timeout": 120,
+          "retries": 1,
+          "output": {
+            "format": "markdown",
+            "filename": "TEST_PLAN.md",
+            "includes": [
+              "test_scope",
+              "test_categories",
+              "test_cases_by_category",
+              "priority_mapping",
+              "coverage_matrix",
+              "risk_assessment",
+              "resource_requirements",
+              "timeline_estimate"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "phase_id": "PHASE_3",
+      "phase_name": "Test Case Development",
+      "description": "Generate detailed test cases in JSON format",
+      "parallel_execution": false,
+      "depends_on": "PHASE_2",
+      "tasks": [
+        {
+          "task_id": "TASK_3_1",
+          "task_name": "JSON Test Case Generation",
+          "description": "Generate manual test cases in structured JSON format",
+          "executor": "test_case_generator",
+          "timeout": 300,
+          "retries": 2,
+          "output": {
+            "format": "json",
+            "filename": "test_cases.json",
+            "structure": {
+              "test_case": {
+                "id": "TC_[MODULE]_[CATEGORY]_[NUMBER]",
+                "name": "descriptive_name",
+                "priority": "P0|P1|P2|P3",
+                "category": "category_name",
+                "module": "Authentication",
+                "type": "UI|API|Accessibility",
+                "preconditions": ["condition1", "condition2"],
+                "steps": [
+                  {
+                    "step_number": 1,
+                    "action": "action_description",
+                    "data": "test_data",
+                    "expected_result": "expected_outcome"
+                  }
+                ],
+                "postconditions": ["cleanup1"],
+                "expected_result": "complete_expected_behavior",
+                "automation_status": "Automated|Manual|Blocked",
+                "automation_tool": "Playwright",
+                "estimated_duration_minutes": 5,
+                "tags": ["regression", "smoke", "critical"]
+              }
+            },
+            "total_test_cases": "auto_calculate"
+          }
+        },
+        {
+          "task_id": "TASK_3_2",
+          "task_name": "Test Case Coverage Documentation",
+          "description": "Generate comprehensive HTML document with all test case details",
+          "depends_on": "TASK_3_1",
+          "executor": "document_generator",
+          "timeout": 180,
+          "retries": 1,
+          "output": {
+            "format": "html",
+            "filename": "TEST_CASES_DOCUMENTATION.html",
+            "includes": [
+              "test_case_summary",
+              "coverage_by_category",
+              "coverage_percentage",
+              "priority_distribution_chart",
+              "test_case_details_table",
+              "automation_status_breakdown",
+              "requirement_traceability_matrix",
+              "risk_based_coverage",
+              "estimated_test_execution_time"
+            ],
+            "styling": "enterprise_grade_with_charts"
+          }
+        }
+      ]
+    },
+
+    {
+      "phase_id": "PHASE_4",
+      "phase_name": "Test Case Automation",
+      "description": "Setup environment and automate test cases",
+      "parallel_execution": false,
+      "depends_on": "PHASE_3",
+      "tasks": [
+        {
+          "task_id": "TASK_4_1",
+          "task_name": "Playwright Environment Setup",
+          "description": "Initialize and configure Playwright environment",
+          "executor": "environment_setup",
+          "timeout": 300,
+          "retries": 3,
+          "steps": [
+            {
+              "step_id": "STEP_4_1_1",
+              "description": "Initialize Node.js project",
+              "command": "npm init -y",
+              "verify": "package.json exists"
+            },
+            {
+              "step_id": "STEP_4_1_2",
+              "description": "Install Playwright",
+              "command": "npm install -D @playwright/test@latest",
+              "verify": "node_modules/@playwright/test/ exists"
+            },
+            {
+              "step_id": "STEP_4_1_3",
+              "description": "Install TypeScript",
+              "command": "npm install -D typescript ts-node @types/node",
+              "verify": "TypeScript installed"
+            },
+            {
+              "step_id": "STEP_4_1_4",
+              "description": "Install additional dependencies",
+              "command": "npm install -D dotenv axios jsdom cheerio",
+              "verify": "Dependencies installed"
+            },
+            {
+              "step_id": "STEP_4_1_5",
+              "description": "Initialize Playwright browsers",
+              "command": "npx playwright install chromium firefox webkit",
+              "verify": "Browsers downloaded"
+            },
+            {
+              "step_id": "STEP_4_1_6",
+              "description": "Create project structure",
+              "directories": [
+                "tests/",
+                "tests/ui/",
+                "tests/api/",
+                "tests/accessibility/",
+                "tests/fixtures/",
+                "tests/utilities/",
+                "reports/",
+                "screenshots/",
+                "videos/",
+                "traces/"
+              ],
+              "verify": "All directories created"
+            },
+            {
+              "step_id": "STEP_4_1_7",
+              "description": "Create playwright.config.ts",
+              "file_type": "configuration",
+              "includes": [
+                "webServer configuration",
+                "outputFolder for reports",
+                "screenshot on failure",
+                "video on failure",
+                "timeout settings",
+                "retry logic",
+                "parallel execution settings"
+              ]
+            },
+            {
+              "step_id": "STEP_4_1_8",
+              "description": "Create tsconfig.json",
+              "file_type": "configuration",
+              "includes": [
+                "target ES2020",
+                "moduleResolution node",
+                "strict mode",
+                "esModuleInterop"
+              ]
+            },
+            {
+              "step_id": "STEP_4_1_9",
+              "description": "Create .env.example file",
+              "file_type": "configuration",
+              "variables": [
+                "BASE_URL=https://stepupandlearn.in/ecom/",
+                "HEADLESS=true",
+                "SLOW_MO=0",
+                "TIMEOUT=30000"
+              ]
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_4_2",
+          "task_name": "Playwright Project Structure Creation",
+          "description": "Create structured Playwright test project",
+          "depends_on": "TASK_4_1",
+          "executor": "code_generator",
+          "timeout": 300,
+          "retries": 2,
+          "files_to_create": [
+            {
+              "path": "tests/utilities/browser-utils.ts",
+              "description": "Browser utility functions"
+            },
+            {
+              "path": "tests/utilities/test-data.ts",
+              "description": "Test data management"
+            },
+            {
+              "path": "tests/utilities/assertions.ts",
+              "description": "Custom assertions"
+            },
+            {
+              "path": "tests/utilities/reporters.ts",
+              "description": "Custom reporting utilities"
+            },
+            {
+              "path": "tests/fixtures/auth-fixtures.ts",
+              "description": "Authentication fixtures"
+            },
+            {
+              "path": "tests/fixtures/page-fixtures.ts",
+              "description": "Page object fixtures"
+            },
+            {
+              "path": "tests/ui/login.spec.ts",
+              "description": "Login UI test cases"
+            },
+            {
+              "path": "tests/ui/registration.spec.ts",
+              "description": "Registration UI test cases"
+            },
+            {
+              "path": "tests/api/auth-api.spec.ts",
+              "description": "Authentication API tests"
+            },
+            {
+              "path": "tests/accessibility/auth-a11y.spec.ts",
+              "description": "Accessibility tests"
+            }
+          ]
+        },
+        {
+          "task_id": "TASK_4_3",
+          "task_name": "Test Case Automation Implementation",
+          "description": "Implement test cases using Playwright and TypeScript",
+          "depends_on": "TASK_4_2",
+          "executor": "playwright_mcp",
+          "timeout": 600,
+          "retries": 2,
+          "implementation": {
+            "approach": "Page Object Model (POM)",
+            "structure": {
+              "page_objects": [
+                {
+                  "name": "LoginPage",
+                  "elements": ["emailInput", "passwordInput", "loginButton", "forgotPasswordLink", "rememberMeCheckbox"],
+                  "methods": ["login()", "fillEmail()", "fillPassword()", "clickLogin()", "getErrorMessage()"]
+                },
+                {
+                  "name": "RegistrationPage",
+                  "elements": ["firstNameInput", "lastNameInput", "emailInput", "passwordInput", "confirmPasswordInput", "termsCheckbox", "registerButton"],
+                  "methods": ["register()", "fillForm()", "acceptTerms()", "submitRegistration()"]
+                },
+                {
+                  "name": "DashboardPage",
+                  "elements": ["userGreeting", "logoutButton", "profileMenu"],
+                  "methods": ["isLoggedIn()", "logout()", "getUserName()"]
+                }
+              ],
+              "test_suites": [
+                {
+                  "file": "tests/ui/login.spec.ts",
+                  "tests": "All login UI test cases from test_cases.json"
+                },
+                {
+                  "file": "tests/ui/registration.spec.ts",
+                  "tests": "All registration UI test cases from test_cases.json"
+                },
+                {
+                  "file": "tests/api/auth-api.spec.ts",
+                  "tests": "All API test cases from test_cases.json"
+                },
+                {
+                  "file": "tests/accessibility/auth-a11y.spec.ts",
+                  "tests": "All accessibility test cases from test_cases.json"
+                }
+              ]
+            },
+            "best_practices": [
+              "Use Page Object Model pattern",
+              "Separate concerns (UI, API, Accessibility)",
+              "Implement proper waits and polling",
+              "Use fixtures for setup/teardown",
+              "Implement retry logic for flaky tests",
+              "Add comprehensive logging",
+              "Use data-driven testing where applicable"
+            ]
+          }
+        },
+        {
+          "task_id": "TASK_4_4",
+          "task_name": "Test Auto-Healing Implementation",
+          "description": "Implement self-healing mechanisms for failing tests",
+          "depends_on": "TASK_4_3",
+          "executor": "code_generator",
+          "timeout": 240,
+          "retries": 2,
+          "features": [
+            {
+              "feature": "Element Selector Healing",
+              "description": "Automatic fallback to alternative selectors if primary fails",
+              "implementation": "Multi-selector locators with priority"
+            },
+            {
+              "feature": "Dynamic Waits",
+              "description": "Intelligent waiting for element visibility and stability",
+              "implementation": "Custom wait strategies based on test context"
+            },
+            {
+              "feature": "Retry Handler",
+              "description": "Automatic retry on transient failures",
+              "implementation": "Max 3 retries with exponential backoff"
+            },
+            {
+              "feature": "Error Classification",
+              "description": "Categorize failures as flaky, environmental, or test issues",
+              "implementation": "Failure analysis and reporting"
+            },
+            {
+              "feature": "Self-Correction",
+              "description": "Attempt to recover from navigation errors",
+              "implementation": "Page reload and retry logic"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_id": "PHASE_5",
+      "phase_name": "Test Case Execution",
+      "description": "Execute automated test cases and generate bug reports",
+      "parallel_execution": false,
+      "depends_on": "PHASE_4",
+      "tasks": [
+        {
+          "task_id": "TASK_5_1",
+          "task_name": "Execute All Test Cases",
+          "description": "Run complete test suite with monitoring",
+          "executor": "playwright_test_runner",
+          "timeout": 1800,
+          "retries": 1,
+          "execution_modes": [
+            {
+              "mode": "Sequential Execution",
+              "worker": 1,
+              "description": "Run tests one after another"
+            },
+            {
+              "mode": "Parallel Execution",
+              "workers": 4,
+              "description": "Run up to 4 tests in parallel"
+            }
+          ],
+          "execution_config": {
+            "command": "npx playwright test",
+            "flags": [
+              "--reporter=json",
+              "--reporter=html",
+              "--reporter=junit",
+              "--screenshot=only-on-failure",
+              "--video=retain-on-failure",
+              "--trace=retain-on-failure",
+              "--workers=2",
+              "--timeout=60000"
+            ]
+          },
+          "monitoring": {
+            "track_duration": true,
+            "track_memory": true,
+            "track_cpu": true,
+            "log_network_activity": true,
+            "capture_screenshots": true,
+            "capture_videos": true
+          }
+        },
+        {
+          "task_id": "TASK_5_2",
+          "task_name": "Auto-Heal Failing Tests",
+          "description": "Automatically attempt to fix failing tests",
+          "depends_on": "TASK_5_1",
+          "executor": "playwright_mcp",
+          "timeout": 900,
+          "retries": 1,
+          "healing_strategy": {
+            "phase_1_retry": {
+              "description": "Retry failed tests immediately (3 times)",
+              "retries": 3,
+              "delay_ms": 1000
+            },
+            "phase_2_selector_healing": {
+              "description": "Try alternative selectors for failed tests",
+              "implementation": "Multi-selector fallback strategy"
+            },
+            "phase_3_page_reset": {
+              "description": "Reset page state and retry",
+              "implementation": "Navigate to page and retry"
+            },
+            "phase_4_analysis": {
+              "description": "Mark remaining failures as flaky or environmental",
+              "output": "healing_report.json"
+            }
+          }
+        },
+        {
+          "task_id": "TASK_5_3",
+          "task_name": "Generate Bug Report",
+          "description": "Create comprehensive bug report for failures",
+          "depends_on": "TASK_5_2",
+          "executor": "report_generator",
+          "timeout": 300,
+          "retries": 1,
+          "bug_report_format": {
+            "format": "html",
+            "filename": "BUG_REPORT.html",
+            "sections": [
+              {
+                "section": "Summary",
+                "includes": ["Total failures", "Failure rate %", "Critical bugs", "Environment info"]
+              },
+              {
+                "section": "Bug Details",
+                "includes": [
+                  "Bug ID",
+                  "Test case name",
+                  "Severity (Critical/High/Medium/Low)",
+                  "Steps to reproduce",
+                  "Expected vs actual result",
+                  "Screenshots",
+                  "Video recording",
+                  "Error logs",
+                  "Trace file"
+                ]
+              },
+              {
+                "section": "Root Cause Analysis",
+                "includes": ["Type (Automation Issue|Application Bug|Environment Issue|Flaky Test)"]
+              },
+              {
+                "section": "Reproducibility",
+                "includes": ["Reproducible every time? Yes/No", "Environment specific?"]
+              },
+              {
+                "section": "Attachment",
+                "includes": ["Screenshots", "Video clips", "Network logs", "Console logs"]
+              }
+            ],
+            "styling": "enterprise_grade"
+          }
+        },
+        {
+          "task_id": "TASK_5_4",
+          "task_name": "Generate Execution Report",
+          "description": "Create test execution summary report",
+          "depends_on": "TASK_5_3",
+          "executor": "report_generator",
+          "timeout": 240,
+          "retries": 1,
+          "execution_report_format": {
+            "format": "html",
+            "filename": "TEST_EXECUTION_REPORT.html",
+            "sections": [
+              {
+                "section": "Executive Summary",
+                "includes": [
+                  "Execution date/time",
+                  "Total test cases executed",
+                  "Passed",
+                  "Failed",
+                  "Skipped",
+                  "Pass rate %",
+                  "Build status (Pass/Fail)"
+                ]
+              },
+              {
+                "section": "Metrics Dashboard",
+                "includes": [
+                  "Pass/Fail pie chart",
+                  "Execution time graph",
+                  "Status by category",
+                  "Priority distribution"
+                ]
+              },
+              {
+                "section": "Test Results Details",
+                "includes": [
+                  "Test case ID",
+                  "Name",
+                  "Category",
+                  "Status",
+                  "Duration",
+                  "Error message if failed",
+                  "Assigned bug ID"
+                ]
+              },
+              {
+                "section": "Coverage Analysis",
+                "includes": [
+                  "Requirements coverage %",
+                  "UI feature coverage",
+                  "API endpoint coverage",
+                  "Accessibility WCAG 2.1 coverage"
+                ]
+              },
+              {
+                "section": "Performance Analysis",
+                "includes": [
+                  "Total execution time",
+                  "Average test time",
+                  "Slowest tests",
+                  "Resource usage"
+                ]
+              },
+              {
+                "section": "Trend Analysis",
+                "includes": [
+                  "Pass rate trend (if historical data available)",
+                  "Average execution time trend"
+                ]
+              },
+              {
+                "section": "Recommendations",
+                "includes": [
+                  "Failed test cases to fix",
+                  "Flaky tests to stabilize",
+                  "Performance improvements needed",
+                  "Test improvements required"
+                ]
+              }
+            ],
+            "styling": "enterprise_grade_with_charts"
+          }
+        }
+      ]
+    },
+
+    {
+      "phase_id": "PHASE_6",
+      "phase_name": "Reporting and Completion",
+      "description": "Generate final comprehensive reports and mark workflow as complete",
+      "parallel_execution": false,
+      "depends_on": "PHASE_5",
+      "tasks": [
+        {
+          "task_id": "TASK_6_1",
+          "task_name": "Generate Final Test Report with Charts",
+          "description": "Create comprehensive visual report with charts and graphs",
+          "executor": "report_generator",
+          "timeout": 300,
+          "retries": 1,
+          "final_report": {
+            "format": "html",
+            "filename": "FINAL_TEST_REPORT_WITH_CHARTS.html",
+            "sections": [
+              {
+                "section": "Cover Page",
+                "includes": ["Project name", "Module", "Execution date", "Prepared by", "Quality score"]
+              },
+              {
+                "section": "Table of Contents",
+                "auto_generated": true
+              },
+              {
+                "section": "Executive Summary",
+                "includes": [
+                  "Project objectives",
+                  "Overall pass rate",
+                  "Total bugs found",
+                  "Go/No-Go recommendation",
+                  "Key metrics summary"
+                ]
+              },
+              {
+                "section": "Metrics and KPIs",
+                "charts": [
+                  {"type": "pie", "data": "Pass/Fail distribution", "title": "Test Pass Rate"},
+                  {"type": "bar", "data": "Tests by category", "title": "Category Distribution"},
+                  {"type": "bar", "data": "Tests by priority", "title": "Priority Distribution"},
+                  {"type": "line", "data": "Execution time per test", "title": "Performance Metrics"},
+                  {"type": "donut", "data": "Bug severity distribution", "title": "Bug Severity"}
+                ]
+              },
+              {
+                "section": "Detailed Test Results",
+                "includes": [
+                  "Complete test execution log",
+                  "Test-by-test breakdown",
+                  "Filter and search capabilities in HTML"
+                ]
+              },
+              {
+                "section": "Bug Report",
+                "includes": [
+                  "All identified bugs",
+                  "Screen captures from failures",
+                  "Video recordings of failures",
+                  "Error logs and stack traces"
+                ]
+              },
+              {
+                "section": "Coverage Analysis",
+                "includes": [
+                  "Requirement coverage matrix",
+                  "Coverage percentage by area",
+                  "Gaps and recommendations"
+                ]
+              },
+              {
+                "section": "Recommendations",
+                "includes": [
+                  "Critical action items",
+                  "Test improvements",
+                  "Automation enhancements",
+                  "Environment improvements"
+                ]
+              },
+              {
+                "section": "Appendix",
+                "includes": [
+                  "Test environment details",
+                  "Tools and versions used",
+                  "Test data summary",
+                  "Known limitations"
+                ]
+              }
+            ],
+            "styling": "professional_enterprise_grade",
+            "interactive_elements": true,
+            "includes_charts": true
+          }
+        },
+        {
+          "task_id": "TASK_6_2",
+          "task_name": "Generate Project Summary and Deliverables",
+          "description": "Create summary of all deliverables and project status",
+          "depends_on": "TASK_6_1",
+          "executor": "document_generator",
+          "timeout": 120,
+          "retries": 1,
+          "deliverables": {
+            "format": "json",
+            "filename": "PROJECT_DELIVERABLES.json",
+            "contents": {
+              "project_info": {
+                "name": "Authentication Module Automation",
+                "module": "Login and Registration",
+                "target_url": "https://stepupandlearn.in/ecom/",
+                "execution_date": "TIMESTAMP",
+                "duration": "PROJECT_DURATION"
+              },
+              "deliverables": [
+                {
+                  "name": "Requirements Analysis Document",
+                  "file": "REQUIREMENTS_SUMMARY.md",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Test Plan Document",
+                  "file": "TEST_PLAN.md",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Test Cases JSON",
+                  "file": "test_cases.json",
+                  "count": "TOTAL_TEST_CASES",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Test Cases HTML Documentation",
+                  "file": "TEST_CASES_DOCUMENTATION.html",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Automated Test Scripts",
+                  "location": "tests/",
+                  "count": "NUMBER_OF_FILES",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Test Execution Report",
+                  "file": "TEST_EXECUTION_REPORT.html",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Bug Report",
+                  "file": "BUG_REPORT.html",
+                  "bugs_found": "COUNT",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Final Comprehensive Report",
+                  "file": "FINAL_TEST_REPORT_WITH_CHARTS.html",
+                  "status": "Completed"
+                },
+                {
+                  "name": "Screenshots and Recordings",
+                  "location": "screenshots/ and videos/",
+                  "count": "TOTAL_ARTIFACTS",
+                  "status": "Completed"
+                }
+              ],
+              "test_metrics": {
+                "total_test_cases": "NUMBER",
+                "test_cases_executed": "NUMBER",
+                "test_cases_passed": "NUMBER",
+                "test_cases_failed": "NUMBER",
+                "test_cases_skipped": "NUMBER",
+                "pass_rate_percent": "PERCENT"
+              },
+              "quality_metrics": {
+                "requirements_coverage_percent": "PERCENT",
+                "ui_coverage_percent": "PERCENT",
+                "api_coverage_percent": "PERCENT",
+                "accessibility_coverage_percent": "PERCENT",
+                "total_bugs_found": "COUNT",
+                "critical_bugs": "COUNT",
+                "high_priority_bugs": "COUNT"
+              },
+              "project_status": "COMPLETED|IN_PROGRESS|BLOCKED",
+              "go_no_go_recommendation": "GO|NO_GO|GO_WITH_EXCEPTIONS"
+            }
+          }
+        },
+        {
+          "task_id": "TASK_6_3",
+          "task_name": "Workflow Completion and Status Update",
+          "description": "Mark workflow as complete and update status",
+          "depends_on": "TASK_6_2",
+          "executor": "status_manager",
+          "timeout": 60,
+          "retries": 1,
+          "final_status": {
+            "workflow_status": "COMPLETED",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "summary": "Authentication module automation workflow completed successfully. All test cases executed, reports generated, and deliverables packaged.",
+            "artifacts_location": "current_workspace/reports/",
+            "next_steps": [
+              "Review test execution report",
+              "Address identified bugs",
+              "Schedule regression testing",
+              "Plan for continuous integration integration"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+
+  "execution_parameters": {
+    "environment": "production",
+    "execution_mode": "sequential",
+    "max_parallel_workers": 4,
+    "timeout_per_phase": 3600,
+    "retry_policy": {
+      "max_retries": 3,
+      "backoff_strategy": "exponential",
+      "backoff_delays_ms": [1000, 2000, 4000]
+    },
+    "logging": {
+      "level": "info",
+      "output_format": "json",
+      "include_timestamps": true
+    },
+    "notifications": {
+      "on_phase_start": true,
+      "on_phase_complete": true,
+      "on_task_failure": true,
+      "on_workflow_complete": true
+    }
+  },
+
+  "success_criteria": {
+    "minimum_pass_rate": 85,
+    "maximum_failed_tests": 10,
+    "coverage_requirement": 80,
+    "critical_bugs_allowed": 0,
+    "workflow_success": "All phases completed AND pass_rate >= minimum_pass_rate AND critical_bugs = 0"
+  }
+}
